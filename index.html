@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#001133" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>TIC TAC - Multi-Services</title>
+  <style>
+    :root { --bg-dark: #001133; --bg-card: #002266; --neon-blue: #0066ff; --neon-cyan: #00f0ff; --text-white: #ffffff; --text-muted: #99bbff; --danger: #ff2a55; --warning: #ffbb00; --success: #00e676; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-white); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    #splash-screen { position: fixed; inset: 0; background: radial-gradient(circle at center, #0055ff 0%, #001133 85%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.6s ease; }
+    .neon-logo { font-size: 3.5rem; font-weight: 900; letter-spacing: 6px; color: #fff; text-shadow: 0 0 10px #fff, 0 0 25px var(--neon-cyan), 0 0 50px var(--neon-blue); animation: pulse 2s infinite alternate; }
+    @keyframes pulse { from { text-shadow: 0 0 10px #fff, 0 0 20px var(--neon-cyan); } to { text-shadow: 0 0 15px #fff, 0 0 35px var(--neon-cyan), 0 0 60px var(--neon-blue); } }
+    header { background: rgba(0, 17, 51, 0.95); border-bottom: 1px solid var(--neon-cyan); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .brand-title { font-weight: 900; font-size: 1.3rem; letter-spacing: 2px; text-shadow: 0 0 8px var(--neon-cyan); }
+    .wallet-badge { background: rgba(0, 240, 255, 0.1); border: 1px solid var(--neon-cyan); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; color: var(--neon-cyan); }
+    main { flex: 1; padding: 16px; padding-bottom: 85px; max-width: 600px; width: 100%; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: var(--bg-card); border: 1px solid rgba(0, 240, 255, 0.4); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); }
+    h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--neon-cyan); text-transform: uppercase; }
+    input, select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--neon-blue); background: #001540; color: #fff; font-size: 1rem; margin-bottom: 12px; outline: none; }
+    .btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-weight: 800; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
+    .btn-neon { background: var(--neon-cyan); color: #001133; box-shadow: 0 0 15px rgba(0, 240, 255, 0.5); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .choice-box { background: #001847; border: 2px solid transparent; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; }
+    .choice-box.selected { border-color: var(--neon-cyan); background: #003399; }
+    .price-banner { background: linear-gradient(135deg, #001a4d, #003380); border: 1px solid var(--neon-cyan); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 14px; }
+    .old-price { text-decoration: line-through; color: #ccc; font-size: 1rem; margin-right: 10px; }
+    .new-price { color: var(--neon-cyan); font-size: 1.6rem; font-weight: 900; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px; }
+    .badge-fresh { background: rgba(0, 230, 118, 0.2); color: var(--success); border: 1px solid var(--success); }
+    .badge-lock { background: rgba(255, 187, 0, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #000d26; border-top: 1px solid var(--neon-cyan); display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
+    .nav-item { background: none; border: none; color: var(--text-muted); font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .nav-item.active { color: var(--neon-cyan); font-weight: bold; }
+    .nav-icon { font-size: 1.3rem; }
+    #lock-overlay { display: none; position: fixed; inset: 0; background: #660014; z-index: 10000; padding: 24px; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="splash-screen">
+    <div class="neon-logo">TIC TAC</div>
+    <p style="color: #99ccff; letter-spacing: 3px; font-size: 0.8rem; margin-top: 10px;">MULTI-SERVICES</p>
+  </div>
+  <div id="lock-overlay">
+    <div style="font-size: 4rem; margin-bottom: 16px;">🚫</div>
+    <h1 style="font-size: 1.5rem; margin-bottom: 12px;">COMPTE SUSPENDU POUR INCIVILITÉ</h1>
+    <p style="font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px;">Tout faux témoignage ou menace sera transmis à la Police Criminelle (DITT).<br><br><strong>Déblocage obligatoire :</strong> Scan CNI + Scan Facial complet.</p>
+    <button class="btn btn-neon" onclick="resetLock()">SIMULER VÉRIFICATION BIOMÉTRIQUE</button>
+  </div>
+  <header>
+    <div class="brand-title">TIC TAC</div>
+    <div class="wallet-badge" id="wallet-display">Solde : 10 000 FCFA</div>
+  </header>
+  <main>
+    <section id="sec-vtc" class="section active">
+      <div class="card">
+        <h2>🚖 Pôle A : VTC & Taxis Compteurs</h2>
+        <input type="text" id="vtc-depart" placeholder="Point de départ" value="Plateau" />
+        <input type="text" id="vtc-arrivee" placeholder="Destination" value="Cocody Angré" />
+        <div class="grid-2">
+          <div class="choice-box selected" id="cat-eco" onclick="selectVtcCat('ECO')"><strong>Gamme Éco</strong><br><small>Tarif standard</small></div>
+          <div class="choice-box" id="cat-vip" onclick="selectVtcCat('VIP')"><strong>Gamme VIP</strong><br><small>Climatisé (+40%)</small></div>
+        </div>
+        <div class="price-banner">
+          <div style="font-size: 0.75rem; color: var(--neon-cyan); font-weight: bold; margin-bottom: 4px;">OFFRE AUBAINE : -5% IMMÉDIAT</div>
+          <span class="old-price" id="vtc-old-price">2 000 FCFA</span>
+          <span class="new-price" id="vtc-new-price">1 900 FCFA</span>
+        </div>
+        <select id="vtc-payment">
+          <option value="WAVE">Paiement Wave / Mobile Money</option>
+          <option value="CASH">Paiement Espèces</option>
+        </select>
+        <button class="btn btn-neon" onclick="orderVtc()">COMMANDER LA COURSE</button>
+      </div>
+      <div id="vtc-status" class="card" style="display: none; border-color: var(--success);"></div>
+    </section>
+    <section id="sec-immo" class="section">
+      <h2>🏠 Pôle B : Immobilier Long Terme</h2>
+      <div class="card">
+        <span class="badge badge-fresh">⏱️ Fraîcheur garantie (< 72h)</span>
+        <h3 style="margin-bottom: 6px;">Appartement 3 Pièces - Riviera Palmeraie</h3>
+        <p style="color: var(--neon-cyan); font-weight: bold; margin-bottom: 10px;">150 000 FCFA / mois</p>
+        <p id="immo-contact" style="font-size: 0.9rem; color: var(--warning); margin-bottom: 14px;">🔒 Numéro du démarcheur et adresse exacte masqués.</p>
+        <button class="btn btn-neon" id="btn-unlock-immo" onclick="unlockImmo()">DÉBLOQUER LE CONTACT (2 000 FCFA)</button>
+      </div>
+    </section>
+    <section id="sec-res" class="section">
+      <h2>🏨 Pôle C : Résidences Meublées</h2>
+      <div class="card">
+        <span class="badge badge-lock" id="res-badge">📍 Adresse floutée avant acompte</span>
+        <h3 id="res-title" style="margin-bottom: 6px;">Studio VIP Clé en main - Cocody Angré</h3>
+        <p style="color: var(--neon-cyan); font-weight: bold; margin-bottom: 10px;">35 000 FCFA / nuit</p>
+        <p id="res-details" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">Le nom exact et la position GPS s'afficheront après paiement de l'acompte.</p>
+        <button class="btn btn-neon" id="btn-book-res" onclick="bookResidence()">PAYER L'ACOMPTE (5 000 FCFA)</button>
+      </div>
+    </section>
+    <section id="sec-secu" class="section">
+      <div class="card">
+        <h2>🛡️ Sécurité & Modération</h2>
+        <input type="text" id="chat-input" placeholder="Écrire un message..." />
+        <button class="btn btn-neon" onclick="sendChat()" style="margin-bottom: 16px;">ENVOYER LE MESSAGE</button>
+        <div id="chat-feedback" style="font-size: 0.85rem; margin-bottom: 16px;"></div>
+        <button class="btn btn-danger" onclick="triggerEmergency()">🚨 URGENCE MAJEURE (DITT / POLICE)</button>
+      </div>
+    </section>
+  </main>
+  <nav>
+    <button class="nav-item active" onclick="switchTab('sec-vtc', this)"><span class="nav-icon">🚖</span><span>VTC</span></button>
+    <button class="nav-item" onclick="switchTab('sec-immo', this)"><span class="nav-icon">🏠</span><span>Immobilier</span></button>
+    <button class="nav-item" onclick="switchTab('sec-res', this)"><span class="nav-icon">🏨</span><span>Résidences</span></button>
+    <button class="nav-item" onclick="switchTab('sec-secu', this)"><span class="nav-icon">🛡️</span><span>Sécurité</span></button>
+  </nav>
+  <script>
+    let wallet = 10000, vtcCategory = 'ECO', basePrice = 2000, infractions = 0;
+    window.addEventListener('load', () => { setTimeout(() => { const s = document.getElementById('splash-screen'); s.style.opacity = '0'; setTimeout(() => s.style.display = 'none', 600); }, 2000); });
+    function updateWalletUI() { document.getElementById('wallet-display').innerText = `Solde : ${wallet.toLocaleString('fr-FR')} FCFA`; }
+    function switchTab(id, btn) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); document.getElementById(id).classList.add('active'); btn.classList.add('active'); }
+    function selectVtcCat(cat) { vtcCategory = cat; document.getElementById('cat-eco').classList.toggle('selected', cat === 'ECO'); document.getElementById('cat-vip').classList.toggle('selected', cat === 'VIP'); let g = cat === 'VIP' ? Math.round(basePrice * 1.4) : basePrice; document.getElementById('vtc-old-price').innerText = `${g.toLocaleString('fr-FR')} FCFA`; document.getElementById('vtc-new-price').innerText = `${Math.round(g * 0.95).toLocaleString('fr-FR')} FCFA`; }
+    function orderVtc() { const dep = document.getElementById('vtc-depart').value, arr = document.getElementById('vtc-arrivee').value, b = document.getElementById('vtc-status'); b.style.display = 'block'; b.innerHTML = `<strong style="color: var(--success);">✅ Course confirmée (${vtcCategory}) !</strong><br><small>Trajet : ${dep} ➔ ${arr}</small>`; }
+    function unlockImmo() { if (wallet < 2000) return alert("Solde insuffisant"); wallet -= 2000; updateWalletUI(); document.getElementById('immo-contact').style.color = 'var(--success)'; document.getElementById('immo-contact').innerHTML = `🔓 <strong>Contact Débloqué :</strong> +225 07 08 09 10 11<br>📍 <strong>Adresse :</strong> Riviera Palmeraie, Rue I142`; document.getElementById('btn-unlock-immo').style.display = 'none'; }
+    function bookResidence() { if (wallet < 5000) return alert("Solde insuffisant"); wallet -= 5000; updateWalletUI(); document.getElementById('res-badge').className = 'badge badge-fresh'; document.getElementById('res-badge').innerText = '✅ Acompte payé'; document.getElementById('res-title').innerText = 'Résidence Les Perles - Appartement B4'; document.getElementById('res-details').style.color = 'var(--success)'; document.getElementById('res-details').innerText = '📍 GPS : Cocody Angré 8e Tranche'; document.getElementById('btn-book-res').style.display = 'none'; }
+    function sendChat() { const i = document.getElementById('chat-input'), f = document.getElementById('chat-feedback'), t = i.value.trim().toLowerCase(); if (!t) return; if (['con', 'idiot', 'gbê', 'frapper', 'tuer', 'arnaque', 'voleur'].some(w => t.includes(w))) { infractions++; i.value = ''; if (infractions === 1) { f.style.color = 'var(--warning)'; f.innerText = '⚠️ AVERTISSEMENT JAUNE : Message bloqué.'; } else { document.getElementById('lock-overlay').style.display = 'flex'; } } else { f.style.color = 'var(--success)'; f.innerText = `✔️ Envoyé : "${i.value}"`; i.value = ''; } }
+    function resetLock() { infractions = 0; document.getElementById('lock-overlay').style.display = 'none'; document.getElementById('chat-feedback').innerText = ''; }
+    function triggerEmergency() { alert("🚨 ALERTE URGENCE ACTIVÉE : Dossier DITT et Police Criminelle généré."); }
+  </script>
+</body>
+</html>
